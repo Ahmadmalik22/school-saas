@@ -172,6 +172,26 @@ export const updateStudent = async (req, res) => {
       }
     }
 
+    // Safely normalize openingArrears & keep netMonthlyFee in sync when fee fields change
+    if (updateData.openingArrears !== undefined) {
+      const parsedArrears = Number(updateData.openingArrears);
+      updateData.openingArrears = Number.isFinite(parsedArrears) && parsedArrears > 0 ? parsedArrears : 0;
+    }
+
+    if (updateData.monthlyFee !== undefined || updateData.monthlyDiscount !== undefined) {
+      const baseFee =
+        updateData.monthlyFee !== undefined
+          ? Math.max(0, Number(updateData.monthlyFee) || 0)
+          : Math.max(0, Number(student.monthlyFee) || 0);
+      const disc =
+        updateData.monthlyDiscount !== undefined
+          ? Math.max(0, Number(updateData.monthlyDiscount) || 0)
+          : Math.max(0, Number(student.monthlyDiscount) || 0);
+      updateData.monthlyFee = baseFee;
+      updateData.monthlyDiscount = disc;
+      updateData.netMonthlyFee = Math.max(0, baseFee - disc);
+    }
+
     const updatedStudent = await Student.findByIdAndUpdate(id, updateData, {
       new: true,
       runValidators: true,

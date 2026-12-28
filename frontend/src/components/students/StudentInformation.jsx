@@ -746,6 +746,22 @@ export default function StudentInformation({ schoolCode }) {
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2"
                   />
                 </div>
+
+                <div className="col-span-2">
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Pending Arrears / Opening Balance (PKR)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={editStudent.openingArrears ?? 0}
+                    onChange={(e) => setEditStudent({ ...editStudent, openingArrears: e.target.value })}
+                    className="w-full bg-amber-50/70 border border-amber-300 rounded-lg p-2 font-bold text-amber-900 focus:ring-1 focus:ring-amber-500"
+                  />
+                  <p className="text-[10px] text-slate-500 mt-1">
+                    Applies automatically when the student&apos;s first fee voucher is generated. If vouchers are already generated, edit arrears in Student Fee Generation.
+                  </p>
+                </div>
               </div>
 
               <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">

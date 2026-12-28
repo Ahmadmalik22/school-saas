@@ -169,7 +169,10 @@ export const generateClassFee = async (req, res) => {
       const cleanMonth = monthYear.replace('-', '');
 
       const docsToInsert = studentsNeedingVoucher.map((student) => {
-        const previousArrears = arrearsMap.get(String(student._id)) || 0;
+        const hasPriorVoucher = arrearsMap.has(String(student._id));
+        const previousArrears = hasPriorVoucher
+          ? arrearsMap.get(String(student._id))
+          : Math.max(0, Number(student.openingArrears) || 0);
         const baseMonthlyFee = student.monthlyFee || 2500;
         const discount = student.monthlyDiscount || 0;
         const netMonthlyFee = student.netMonthlyFee || Math.max(0, baseMonthlyFee - discount);
@@ -620,7 +623,10 @@ export const getFamilyVoucher = async (req, res) => {
           monthYear: { $lt: monthYear },
         }).sort({ monthYear: -1 });
 
-        const previousArrears = priorVouchers.length > 0 ? Math.max(0, Number(priorVouchers[0].balance) || 0) : 0;
+        const previousArrears =
+          priorVouchers.length > 0
+            ? Math.max(0, Number(priorVouchers[0].balance) || 0)
+            : Math.max(0, Number(student.openingArrears) || 0);
         const baseMonthlyFee = student.monthlyFee || 2500;
         const discount = student.monthlyDiscount || 0;
         const netMonthlyFee = student.netMonthlyFee || Math.max(0, baseMonthlyFee - discount);

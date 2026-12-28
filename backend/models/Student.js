@@ -203,6 +203,12 @@ const StudentSchema = new mongoose.Schema(
       min: 0,
     },
 
+    openingArrears: {
+      type: Number,
+      default: 0, // Pending balance before first fee voucher is generated
+      min: 0,
+    },
+
     // 8. Lifecycle & Status
     status: {
       type: String,
